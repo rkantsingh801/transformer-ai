@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Transformer — English · Hindi · Marathi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-accent: #1e293b;
+      --card: #111827;
+      --card-elevated: #1f2937;
+      --border: #334155;
+      --border-focus: #6366f1;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 45%, #090d16 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+      animation: pulse 1.6s infinite;
+    }
+
+    .status-pill.ready .status-dot {
+      background: var(--success);
+      animation: none;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+
+    .status-pill.error .status-dot {
+      background: var(--danger);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .translator-shell {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .lang-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(30, 41, 59, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lang-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lang-group label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .swap-btn {
+      margin-top: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .swap-btn:hover {
+      background: var(--card-elevated);
+      border-color: var(--primary);
+      transform: rotate(180deg);
+    }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 290px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      gap: 12px;
+    }
+
+    .panel + .panel {
+      border-left: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 200px;
+      resize: vertical;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .output-box {
+      flex: 1;
+      min-height: 200px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .output-box.placeholder {
+      color: #64748b;
+    }
+
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ghost-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ghost-btn:hover:not(:disabled) {
+      color: var(--text);
+      border-color: #64748b;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .ghost-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(30, 41, 59, 0.55);
+      border-top: 1px solid var(--border);
+    }
+
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .samples-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .sample-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sample-chip:hover {
+      color: var(--text);
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.15);
+    }
+
+    .primary-btn {
+      padding: 11px 22px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+      transition: transform 0.15s, filter 0.15s, opacity 0.15s;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .primary-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-banner {
+      display: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.88rem;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 4px 10px 18px;
+    }
+
+    @media (max-width: 768px) {
+      .lang-bar {
+        grid-template-columns: 1fr;
+      }
+      .swap-btn {
+        margin: 0 auto;
+        transform: rotate(90deg);
+      }
+      .swap-btn:hover {
+        transform: rotate(270deg);
+      }
+      .panels {
+        grid-template-columns: 1fr;
+      }
+      .panel + .panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">अA</div>
+        <div>
+          <h1>AI Language Transformer</h1>
+          <p>Neural Seq2Seq Translation · English, Hindi &amp; Marathi</p>
+        </div>
+      </div>
+      <div id="statusPill" class="status-pill" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">Initializing Transformer model...</span>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <main class="translator-shell">
+      <div class="lang-bar">
+        <div class="lang-group">
+          <label for="sourceLang">Source Language</label>
+          <select id="sourceLang" aria-label="Source Language">
+            <option value="en" selected>English</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="mr">Marathi (मराठी)</option>
+          </select>
+        </div>
+
+        <button id="swapBtn" class="swap-btn" type="button" title="Swap languages" aria-label="Swap languages">⇄</button>
+
+        <div class="lang-group">
+          <label for="targetLang">Target Language</label>
+          <select id="targetLang" aria-label="Target Language">
+            <option value="en">English</option>
+            <option value="hi" selected>Hindi (हिन्दी)</option>
+            <option value="mr">Marathi (मराठी)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panels">
+        <section class="panel">
+          <textarea
+            id="sourceText"
+            maxlength="5000"
+            placeholder="Enter text in English, Hindi, or Marathi... (Press Ctrl+Enter to translate)"
+            aria-label="Text to translate"
+          ></textarea>
+          <div class="panel-footer">
+            <span id="charCount">0 / 5000 chars</span>
+            <div class="btn-row">
+              <button id="clearBtn" class="ghost-btn" type="button">Clear</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div id="outputText" class="output-box placeholder" aria-live="polite">
+            Translation will appear here...
+          </div>
+          <div class="panel-footer">
+            <span id="metaInfo">Model: NLLB-200 Transformer</span>
+            <div class="btn-row">
+              <button id="copyBtn" class="ghost-btn" type="button" disabled>Copy</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="action-bar">
+        <div class="samples">
+          <span class="samples-label">Try sample:</span>
+          <button class="sample-chip" type="button" data-src="en" data-tgt="hi" data-text="Hello! How are you today? Artificial intelligence is transforming how we communicate across languages.">EN → HI</button>
+          <button class="sample-chip" type="button" data-src="en" data-tgt="mr" data-text="Good morning! Welcome to our neural language translation application.">EN → MR</button>
+          <button class="sample-chip" type="button" data-src="hi" data-tgt="mr" data-text="भारत एक विविधतापूर्ण और सुंदर देश है।">HI → MR</button>
+          <button class="sample-chip" type="button" data-src="mr" data-tgt="en" data-text="मराठी भाषा खूप सुंदर आणि समृद्ध आहे.">MR → EN</button>
+        </div>
+
+        <button id="translateBtn" class="primary-btn" type="button">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="translateBtnLabel">Translate</span>
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      Local PyTorch + Hugging Face Seq2Seq Transformer · Tip: Press <strong>Ctrl + Enter</strong> to translate
+    </footer>
+  </div>
+
+  <script>
+    const sourceLangEl = document.getElementById("sourceLang");
+    const targetLangEl = document.getElementById("targetLang");
+    const swapBtn = document.getElementById("swapBtn");
+    const sourceTextEl = document.getElementById("sourceText");
+    const outputTextEl = document.getElementById("outputText");
+    const charCountEl = document.getElementById("charCount");
+    const metaInfoEl = document.getElementById("metaInfo");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const translateBtnLabel = document.getElementById("translateBtnLabel");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const errorBanner = document.getElementById("errorBanner");
+
+    let modelReady = false;
+    let isTranslating = false;
+
+    const API_BASE = (
+      window.location.protocol === "file:" ||
+      (window.location.pathname.includes("/static/") && window.location.port !== "8000")
+    ) ? "http://127.0.0.1:8000" : "";
+
+    function showError(msg) {
+      if (!msg) {
+        errorBanner.textContent = "";
+        errorBanner.classList.remove("visible");
+        return;
+      }
+      errorBanner.textContent = msg;
+      errorBanner.classList.add("visible");
+    }
+
+    function updateCharCount() {
+      const len = sourceTextEl.value.length;
+      charCountEl.textContent = `${len} / 5000 chars`;
+    }
+
+    async function loadLanguages() {
+      try {
+        const res = await fetch(`${API_BASE}/api/languages`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.languages) || data.languages.length === 0) return;
+
+        const prevSrc = sourceLangEl.value;
+        const prevTgt = targetLangEl.value;
+        sourceLangEl.innerHTML = "";
+        targetLangEl.innerHTML = "";
+
+        for (const lang of data.languages) {
+          const label = lang.native_name && lang.native_name !== lang.name
+            ? `${lang.name} (${lang.native_name})`
+            : lang.name;
+          sourceLangEl.add(new Option(label, lang.code));
+          targetLangEl.add(new Option(label, lang.code));
+        }
+
+        sourceLangEl.value = prevSrc || data.languages[0].code;
+        targetLangEl.value = prevTgt || (data.languages[1] ? data.languages[1].code : data.languages[0].code);
+      } catch (err) {
+        console.warn("Could not fetch languages:", err);
+      }
+    }
+
+    async function pollHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (!res.ok) throw new Error("Health check failed");
+        const data = await res.json();
+
+        statusPill.classList.remove("ready", "error");
+        if (data.status === "ready") {
+          modelReady = true;
+          statusPill.classList.add("ready");
+          const backendTag = data.backend ? ` · ${data.backend.toUpperCase()}` : "";
+          statusText.textContent = `Transformer Ready (${data.device.toUpperCase()}${data.quantized ? " · INT8" : ""}${backendTag})`;
+          metaInfoEl.textContent = `Model: ${data.model_name}`;
+          return;
+        }
+        if (data.status === "error") {
+          modelReady = false;
+          statusPill.classList.add("error");
+          statusText.textContent = "Model failed to load";
+          showError(data.error || "Unable to load the transformer model.");
+          return;
+        }
+        statusText.textContent = "Loading Transformer model (first run may download weights)...";
+      } catch (err) {
+        modelReady = false;
+        statusPill.classList.remove("ready");
+        statusText.textContent = "Waiting for backend server...";
+      }
+      setTimeout(pollHealth, 2000);
+    }
+
+    async function runTranslation() {
+      const text = sourceTextEl.value.trim();
+      if (!text) {
+        showError("Please enter some text to translate.");
+        sourceTextEl.focus();
+        return;
+      }
+      if (isTranslating) return;
+
+      showError("");
+      isTranslating = true;
+      translateBtn.disabled = true;
+      translateBtn.classList.add("loading");
+      translateBtnLabel.textContent = modelReady ? "Translating..." : "Loading Model & Translating...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/translate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            source_lang: sourceLangEl.value,
+            target_lang: targetLangEl.value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Translation request failed.");
+        }
+
+        outputTextEl.textContent = data.translated_text;
+        outputTextEl.classList.remove("placeholder");
+        copyBtn.disabled = !data.translated_text;
+        metaInfoEl.textContent = `${data.model_name} · ${data.elapsed_ms} ms`;
+
+        if (!modelReady) {
+          pollHealth();
+        }
+      } catch (err) {
+        const isNetworkError = err instanceof TypeError || /fetch/i.test(err.message || "");
+        if (isNetworkError) {
+          modelReady = false;
+          statusPill.classList.remove("ready");
+          statusPill.classList.add("error");
+          statusText.textContent = "Backend disconnected";
+          showError("Could not reach the translation server. Please start it using start.sh and wait until the status turns green.");
+          setTimeout(pollHealth, 1500);
+        } else {
+          showError(err.message || "Unexpected error while translating.");
+        }
+      } finally {
+        isTranslating = false;
+        translateBtn.disabled = false;
+        translateBtn.classList.remove("loading");
+        translateBtnLabel.textContent = "Translate";
+      }
+    }
+
+    swapBtn.addEventListener("click", () => {
+      const src = sourceLangEl.value;
+      const tgt = targetLangEl.value;
+      sourceLangEl.value = tgt;
+      targetLangEl.value = src;
+
+      if (!outputTextEl.classList.contains("placeholder") && outputTextEl.textContent.trim()) {
+        const currentOutput = outputTextEl.textContent;
+        sourceTextEl.value = currentOutput;
+        updateCharCount();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      sourceTextEl.value = "";
+      outputTextEl.textContent = "Translation will appear here...";
+      outputTextEl.classList.add("placeholder");
+      copyBtn.disabled = true;
+      showError("");
+      updateCharCount();
+      sourceTextEl.focus();
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = outputTextEl.textContent;
+      if (!text || outputTextEl.classList.contains("placeholder")) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = old; }, 1400);
+      } catch {
+        showError("Could not copy automatically. Please select and copy manually.");
+      }
+    });
+
+    document.querySelectorAll(".sample-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        sourceLangEl.value = chip.dataset.src;
+        targetLangEl.value = chip.dataset.tgt;
+        sourceTextEl.value = chip.dataset.text;
+        updateCharCount();
+        showError("");
+        runTranslation();
+      });
+    });
+
+    sourceTextEl.addEventListener("input", updateCharCount);
+    sourceTextEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runTranslation();
+      }
+    });
+
+    translateBtn.addEventListener("click", runTranslation);
+
+    loadLanguages();
+    pollHealth();
+  </script>
+</body>
+</html>

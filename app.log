@@ -1,0 +1,14 @@
+INFO:     Started server process [101204]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44564 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44568 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44568 - "GET /api/languages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44570 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44570 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:44570 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44570 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44570 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44570 - "POST /api/translate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45150 - "POST /api/translate HTTP/1.1" 200 OK

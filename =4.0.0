@@ -1,0 +1,8 @@
+Collecting ctranslate2
+  Downloading ctranslate2-4.9.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+Requirement already satisfied: numpy in ./.venv/lib/python3.12/site-packages (from ctranslate2) (2.5.5)
+Requirement already satisfied: pyyaml<7,>=5.3 in ./.venv/lib/python3.12/site-packages (from ctranslate2) (6.0.4)
+Downloading ctranslate2-4.9.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (28.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 28.3/28.3 MB 31.9 MB/s  0:00:00
+Installing collected packages: ctranslate2
+Successfully installed ctranslate2-4.9.2
